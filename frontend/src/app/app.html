@@ -1,0 +1,40 @@
+import { Component, inject, signal, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+
+interface Note {
+  text: string;
+  important: boolean;
+}
+
+@Component({
+  selector: 'app-root',
+  imports: [FormsModule],
+  templateUrl: './app.html',
+  styleUrl: './app.css'
+})
+export class App implements OnInit {
+  private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:8080/api/notes';
+
+  notes = signal<Note[]>([]);
+  newText = '';
+  isImportant = false;
+
+  ngOnInit() {
+    this.http.get<Note[]>(this.apiUrl).subscribe(data => {
+      this.notes.set(data);
+    });
+  }
+
+  saveNote() {
+    if (!this.newText.trim()) return;
+    const payload: Note = { text: this.newText, important: this.isImportant };
+
+    this.http.post<Note>(this.apiUrl, payload).subscribe(saved => {
+      this.notes.update(list => [...list, saved]);
+      this.newText = '';
+      this.isImportant = false;
+    });
+  }
+}

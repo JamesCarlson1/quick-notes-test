@@ -1,0 +1,1 @@
+I made this in order to help me learn a bunch of the syntax that I need to know in order to make more full-stack applications.
